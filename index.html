@@ -355,8 +355,7 @@ window.addImgs=async function(inp){
         pushImg(await paraJpeg(blob),'Imagem anexada "'+f.name+'"');continue;
       }
       if(/^(xlsx|xlsm|xlsb|xls|ods|numbers|csv|tsv|fods)$/.test(e)){
-        const X=await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await ler(f,'buf'),{type:'array'});
-        TXTS.push({nome:f.name,texto:wb.SheetNames.map(n=>'Planilha '+n+':\n'+X.utils.sheet_to_csv(wb.Sheets[n])).join('\n\n').slice(0,20000)});continue;
+        const X=await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js','XLSX');const bf=await ler(f,'buf');const wb=X.read(bf,{type:'array'});const pt=planTexto(X,wb);TXTS.push({nome:f.name,texto:pt.t.slice(0,25000)});if(pt.modelo&&(e==='xlsx'||e==='xlsm')){window.__PLAN={nome:f.name,b64:b64de(bf)};setTimeout(()=>toast('📊 Planilha-modelo reconhecida: a proposta vai seguir os mesmos itens e em Aprovar o botão 📊 baixa ela preenchida'),1500)}continue;
       }
       if(e==='docx'||e==='docm'||e==='dotx'){const M=await lib(CDN+'mammoth/1.6.0/mammoth.browser.min.js','mammoth');const r=await M.extractRawText({arrayBuffer:await ler(f,'buf')});TXTS.push({nome:f.name,texto:r.value.slice(0,20000)});continue}
       if(/^(pptx|ppsx|pptm|potx)$/.test(e)){const buf=await ler(f,'buf');TXTS.push({nome:f.name,texto:(await zipTexto(buf,/^ppt\/slides\/slide\d+\.xml$/,true)).slice(0,20000)||'(apresentação sem texto)'});

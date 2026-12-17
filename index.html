@@ -295,6 +295,7 @@ async function cvCarregaConv(f){const k=cvF8(f);if(CVCARR[k])return;CVCARR[k]=1;
 const cvF8=s=>String(s||'').replace(/\D/g,'').slice(-8);
 function cvSit(c){const uc=[...(c.hist||[])].reverse().find(m=>m.r=='Cliente');const ucT=uc?Number(uc.t)||0:0;if(c.painel)return['t-hum','Com o Comercial'];if(c.encerrado&&c.encerrado>=ucT)return['t-pag','Encerrado'];if(c.estado=='humano')return['t-hum','Com a equipe'];return['t-ia','Com a IA']}
 function cvTela(A,cli,juntaCli){
+ if(!window.__cvP){window.__cvP=1;try{const c0=new URLSearchParams(location.search).get('c');if(c0&&c0.replace(/\D/g,'').length>=10){CVSEL=c0.replace(/\D/g,'');setTimeout(()=>cvCarregaConv(CVSEL),0)}}catch(e){}}
  if(EM()){A.innerHTML='<div class="card empty">As conversas desta aba são do WhatsApp. Troque para o WhatsApp no topo da tela.</div>';return}
  const ativo=document.activeElement&&document.activeElement.id;const pos=ativo==='cvTxt'?document.activeElement.selectionStart:null;
  let l=juntaCli(cli).slice().sort((a,b)=>cvUlt(b)-cvUlt(a));

@@ -685,7 +685,7 @@ function cardify(r){if(r==='relatorios')return;const v=$('#view');
   if(cards.length>2&&!box.closest('.grid')){const k=document.createElement('div');k.className='grid g4';const vi=ths.findIndex(h=>/^valor|^total|valor \(r\$\)/i.test(h));
    let soma=0,tem=false;if(vi>0)rows.forEach(tr=>{const n=tr.children[vi]?numTxt(tr.children[vi].textContent):null;if(n!=null){soma+=n;tem=true}});
    const sts={};cards.forEach(c=>{if(c.dataset.st)sts[c.dataset.st]=(sts[c.dataset.st]||0)+1});
-   const q=[['Total',String(cards.length),'']].concat(tem?[['Soma dos valores',brl(soma),'x']]:[]).concat(Object.entries(sts).slice(0,tem?2:3).map(([s,n])=>[s,String(n),s]));
+   const q=[['Total',String(cards.length),'']].concat(tem?[['Soma dos valores',brl(soma),'x']]:[]).concat(Object.entries(sts).map(([s,n])=>[s,String(n),s]));
    k.innerHTML=q.map(([l,n,f])=>'<div class="card kpi'+(f!=='x'?' kclick':'')+'" data-kf="'+esc(f)+'"><div class="lb">'+esc(l)+'</div><div class="vl">'+esc(n)+'</div><div class="dt">'+(f==='x'?'nesta lista':f?'clique para filtrar':'clique para ver todos')+'</div></div>').join('');
    k.querySelectorAll('.kclick').forEach(e=>e.onclick=()=>{const f=e.dataset.kf;k.querySelectorAll('.kclick').forEach(x=>x.classList.toggle('on',x===e&&!!f));cards.forEach(c=>c.hidden=!!f&&c.dataset.st!==f)});
    box.before(k)}

@@ -183,7 +183,9 @@ body:has(form.login) #chFab,body:has(form.login) #chBal,body:has(form.login) #ch
 .cvfull{display:block;padding:9px 14px;font-size:13px;font-weight:600;color:var(--az2,#083b7c);text-decoration:none;border-bottom:1px solid var(--line,#e5e7eb)}
 html.soconv #nav,html.soconv #rail,html.soconv #bnav,html.soconv #mascote,html.soconv #chFab,html.soconv #chBal,html.soconv #chBox,html.soconv #gestao-link,html.soconv header button[title='Buscar orçamento']{display:none!important}
 html.soconv main,html.soconv body.tem-rail main{margin-left:0!important;max-width:none!important;padding-bottom:0!important}
-html.soconv main>*,html.soconv .cvw{max-width:none!important}html.soconv .cvw{grid-template-columns:minmax(300px,380px) 1fr}
+html.soconv main>*,html.soconv .cvw,html.tabconv main>*,html.tabconv .cvw{max-width:none!important}html.soconv .cvw,html.tabconv .cvw{grid-template-columns:minmax(300px,380px) 1fr}
+@media(min-width:761px){html.tabconv:not(.soconv) .cvc{height:calc(100dvh - 165px)}html.tabconv:not(.soconv) .cvl{max-height:calc(100dvh - 165px)}html.tabconv main{padding-bottom:12px!important}html.tabconv #mascote,html.tabconv #chFab,html.tabconv #chBal{display:none!important}}
+@media(max-width:760px){html.tabconv .cvw,html.soconv .cvw{grid-template-columns:1fr}html.tabconv:not(.soconv) .cvc{height:calc(100dvh - 260px)}}
 html.soconv .cvc{height:calc(100dvh - 120px)}html.soconv .cvl{max-height:calc(100dvh - 120px)}
 @media(max-width:760px){html.soconv .cvc{height:calc(100dvh - 110px)}}
 @media(max-width:760px){.cvw{grid-template-columns:1fr}.cvw.sel .cvl{display:none}.cvw:not(.sel) .cvc{display:none}.cvvolta{display:inline-block}.cvl{max-height:none}.cvc{height:calc(100dvh - 250px);min-height:380px}.cvn{max-width:60vw}.cvp{max-width:55vw}}
@@ -266,7 +268,7 @@ function conv(id){if(!/@/.test(String(id))&&String(id).replace(/\D/g,'').length>
 function novoDe(k){PRE=NV[k]||null;setTab('novo')}
 function setCh(c){CH=c;BUSCA='';try{localStorage.setItem('pch',c)}catch(e){}render();scrollTo(0,0)}
 function setTab(t){TAB=t;try{localStorage.setItem('ptab',t)}catch(e){}render();scrollTo(0,0)}
-function render(){if(!D)return;if(window.SOCONV){TAB='conversas';CH='wa';try{const h=document.querySelector('header h1');if(h&&!h.dataset.cv){h.dataset.cv=1;h.innerHTML='PORTO CONVERSAS<small>WhatsApp do Comercial</small>'}}catch(e){}}NV={};NVi=0;document.querySelector('header').style.display='';document.getElementById('nav').style.display='';const X=EM()?(D.mail||{}):D;const pend=X.pend||[],cli=X.clientes||[],ped=X.pedidos||[];const cnt=o=>((o&&o.pend)||[]).length+((o&&o.clientes)||[]).filter(c=>c.estado=='humano').length;const cW=cnt(D),cM=cnt(D.mail);const hum=cli.filter(c=>c.estado=='humano');
+function render(){if(!D)return;try{document.documentElement.classList.toggle('tabconv',TAB=='conversas'&&!EM())}catch(e){}if(window.SOCONV){TAB='conversas';CH='wa';try{const h=document.querySelector('header h1');if(h&&!h.dataset.cv){h.dataset.cv=1;h.innerHTML='PORTO CONVERSAS<small>WhatsApp do Comercial</small>'}}catch(e){}}NV={};NVi=0;document.querySelector('header').style.display='';document.getElementById('nav').style.display='';const X=EM()?(D.mail||{}):D;const pend=X.pend||[],cli=X.clientes||[],ped=X.pedidos||[];const cnt=o=>((o&&o.pend)||[]).length+((o&&o.clientes)||[]).filter(c=>c.estado=='humano').length;const cW=cnt(D),cM=cnt(D.mail);const hum=cli.filter(c=>c.estado=='humano');
 document.getElementById('nav').innerHTML='<div class="chs"><button class="'+(EM()?'':'on')+'" onclick="setCh(\'wa\')">💬 WhatsApp'+(cW?'<span class="ct">'+cW+'</span>':'')+'</button><button class="'+(EM()?'on':'')+'" onclick="setCh(\'mail\')">✉️ E-mail'+(cM?'<span class="ct">'+cM+'</span>':'')+'</button></div><div class="sep"></div>'+[['aprovar','Aprovar',pend.length],['novo','＋ Orçamento',0],['atend','Atendimentos',hum.length],['conversas','💬 Conversas',0],['pedidos','Pedidos',0],['vendas','Vendas',0]].concat(ADM()?[['usuarios','👥 Usuários',0],['aprend','🧠 Aprendizado',0]]:[]).map(t=>'<button class="'+(TAB==t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+(t[2]?'<span class="ct">'+t[2]+'</span>':'')+'</button>').join('');
 document.getElementById('nav').insertAdjacentHTML('beforeend','<div class="sep"></div><span class="mut" style="white-space:nowrap">👤 '+esc(NOMES[U]||'Administrador')+'</span><button onclick="sair()">Sair</button>');
 const A=document.getElementById('app');
@@ -573,14 +575,14 @@ $('chIn').addEventListener('input',e=>{e.target.style.height='auto';e.target.sty
 <script>
 /* ===== Tema A azul: barra de baixo no celular ===== */
 (function(){
-const IC={aprovar:'<path d="M20 6 9 17l-5-5"/>',atend:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',pedidos:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',novo:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',ia:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>'};
+const IC={conversas:'<path d="M17 8h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/><path d="M15 3H5a2 2 0 0 0-2 2v11l4-4h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>',aprovar:'<path d="M20 6 9 17l-5-5"/>',atend:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',pedidos:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',novo:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',ia:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>'};
 function bnav(){
   try{document.body.classList.toggle('em',typeof EM==='function'&&EM());document.body.classList.remove('tela-login')}catch(e){}
   const nav=document.getElementById('nav');let cont={};
   if(nav)nav.querySelectorAll('button').forEach(b=>{const m=String(b.getAttribute('onclick')||'').match(/setTab\('(\w+)'\)/);if(m&&['aprovar','atend','pedidos','novo'].includes(m[1])){b.classList.add('tb-main');const c=b.querySelector('.ct');cont[m[1]]=c?c.textContent:''}});
   let el=document.getElementById('bnav');if(!el){el=document.createElement('div');el.id='bnav';document.body.appendChild(el)}
   const T=typeof TAB!=='undefined'?TAB:'';
-  const it=[['aprovar','Aprovar'],['atend','Atendim.'],['pedidos','Pedidos'],['novo','Orçamento'],['ia','Assistente']];
+  const it=[['aprovar','Aprovar'],['conversas','Conversas'],['atend','Atendim.'],['pedidos','Pedidos'],['novo','Orçamento'],['ia','Assistente']];
   el.innerHTML=it.map(([k,n])=>'<button class="'+(T===k?'on':'')+'" data-k="'+k+'"><svg viewBox="0 0 24 24">'+IC[k]+'</svg>'+n+(cont[k]?'<span class="ct">'+cont[k]+'</span>':'')+'</button>').join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='ia'){const f=document.getElementById('chFab');if(f)f.click();return}setTab(k)});
   el.style.display='';
@@ -626,13 +628,14 @@ const IC={
  aprovar:S('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
  novo:S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>'),
  atend:S('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>'),
+ conversas:S('<path d="M17 8h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/><path d="M15 3H5a2 2 0 0 0-2 2v11l4-4h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>'),
  pedidos:S('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
  vendas:S('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>'),
  aprend:S('<path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 21h5"/>'), usuarios:S('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5.5 5"/>'),
  ia:S('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>'),
  sair:S('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>')
 };
-const NOME={wa:'WhatsApp',mail:'E-mail',aprovar:'Aprovar',novo:'Novo orçamento',atend:'Atendimentos',pedidos:'Pedidos',vendas:'Vendas',usuarios:'Usuários',aprend:'Aprendizado',sair:'Sair'};
+const NOME={wa:'WhatsApp',mail:'E-mail',aprovar:'Aprovar',novo:'Novo orçamento',atend:'Atendimentos',conversas:'Conversas',pedidos:'Pedidos',vendas:'Vendas',usuarios:'Usuários',aprend:'Aprendizado',sair:'Sair'};
 function rail(){
  const nav=document.getElementById('nav');if(!nav||!nav.children.length)return;
  let el=document.getElementById('rail');if(!el){el=document.createElement('div');el.id='rail';document.body.appendChild(el)}

@@ -1125,4 +1125,27 @@ const l0=window.login;window.login=function(){abre(false);liga(false);window.__l
 try{if(!document.querySelector('.login')&&K){liga(eAdm());decora()}}catch(e){}
 })();
 </script>
+<style id="usuarios-lista">
+.usL{border:1px solid #dbe2ec;border-radius:14px;overflow:hidden;margin-top:12px;background:#fff}.usR{padding:12px 16px;border-top:1px solid #e8edf4}.usR:first-child{border-top:0}
+.usT{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.usT b{font-size:16px;color:#0f172a}.usT .in{flex:1;min-width:190px}.usT .in small{display:block;color:#5b6472;font-size:13px;margin-top:2px}
+.usE{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.usE[hidden]{display:none}.usE input{flex:1;min-width:170px;font-family:ui-monospace,Consolas,monospace}
+.usN{margin-top:12px;padding:10px 14px;border-radius:10px;background:#e9f9ef;border:1px solid #b5e5c6;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.usN code{font:700 18px ui-monospace,Consolas,monospace;color:#0f172a;user-select:all;overflow-wrap:anywhere}.usN small{flex-basis:100%;color:#3f4a5a}
+</style>
+<script>
+/* Tela Usuários: lista curta. O campo só abre em "Trocar senha" e a senha nova aparece para copiar; ela não fica gravada no aparelho */
+(function(){
+const NOVA={},AB={};let foco='';
+window.carregarUsuarios=async function(){const box=document.getElementById('us-list');if(!box)return;try{const r=await fetch(API+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'users'})});const j=await r.json();if(!j.ok)throw new Error(j.erro||r.status);box.className='usL';
+box.innerHTML=j.users.map(x=>'<div class="usR" data-u="'+esc(x.u)+'"><div class="usT"><div class="in"><b>'+esc(x.nome)+'</b><small>'+(x.temSenha?x.sessoes+(x.sessoes==1?' aparelho logado':' aparelhos logados')+(x.atualizado?' · senha de '+dt(x.atualizado):''):'Sem senha: ainda não consegue entrar')+'</small></div><button type="button" class="btn" data-abre>'+(x.temSenha?'Trocar senha':'Criar senha')+'</button>'+(x.temSenha?'<button type="button" class="btn bad" data-bloq>Bloquear</button>':'')+'</div><form class="usE" hidden><input name="p" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="6" aria-label="Nova senha de '+esc(x.nome)+'" placeholder="Nova senha (mín. 6)"><button type="button" class="btn" data-gera>Gerar</button><button class="btn pri">Salvar senha</button></form>'+(NOVA[x.u]?'<div class="usN"><span>Senha nova:</span><code>'+esc(NOVA[x.u])+'</code><button type="button" class="btn" data-copia>Copiar</button><small>Anote ou envie ao setor agora. Ela some quando você sair desta tela.</small></div>':'')+'</div>').join('');
+box.querySelectorAll('.usR').forEach(l=>{const u=l.dataset.u,f=l.querySelector('form'),x=j.users.find(y=>y.u===u);
+if(u in AB){f.hidden=false;f.p.value=AB[u];if(foco===u)f.p.focus()}f.p.oninput=()=>{AB[u]=f.p.value};f.p.onfocus=()=>{foco=u};f.p.onblur=()=>{if(f.isConnected)foco=''};
+l.querySelector('[data-abre]').onclick=()=>{f.hidden=!f.hidden;if(f.hidden)delete AB[u];else{AB[u]=f.p.value;f.p.focus()}};
+l.querySelector('[data-gera]').onclick=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(10);crypto.getRandomValues(a);f.p.value=[...a].map(n=>c[n%c.length]).join('');AB[u]=f.p.value};
+const b=l.querySelector('[data-bloq]');if(b)b.onclick=async()=>{delete NOVA[u];await tirarSenha(u,x.nome)};
+const cp=l.querySelector('[data-copia]');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(NOVA[u]);toast('Senha copiada')}catch(e){toast('Selecione a senha e copie')}};
+f.onsubmit=async e=>{e.preventDefault();const p=f.p.value;if(p.length<6){toast('A senha precisa ter pelo menos 6 caracteres');return}const bt=f.querySelector('.pri');bt.disabled=true;try{const r=await fetch(API+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'setuser',u,p})});const q=await r.json().catch(()=>({}));if(!r.ok||!q.ok)throw new Error(q.erro||'o servidor respondeu '+r.status);NOVA[u]=p;delete AB[u];toast('🔑 Senha de '+x.nome+' salva');await carregarUsuarios()}catch(err){bt.disabled=false;toast('⚠️ A senha não foi salva ('+err.message+')')}}})
+}catch(e){box.textContent='Não consegui carregar os usuários ('+e.message+').'}};
+const some=()=>{for(const k in NOVA)delete NOVA[k];for(const k in AB)delete AB[k]},s0=window.setTab;window.setTab=function(t){if(t!=='usuarios')some();return s0.apply(this,arguments)};const l1=window.login;window.login=function(){some();return l1.apply(this,arguments)};
+})();
+</script>
 </body></html>

@@ -1196,7 +1196,7 @@ setInterval(()=>{if(!document.hidden)puxa()},60000);document.addEventListener('v
 (function(){
 const URLT=API.replace('/webhook/app-porto','/propostas');let TR={},dono='',lendo=false;
 const pode=()=>!!K&&(ADM()||U==='comercial');
-const pede=async c=>{const r=await fetch(URLT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:K,...c})});const j=await r.json().catch(()=>({}));if(!r.ok&&!j.erro)throw new Error('o servidor respondeu '+r.status);if(!r.ok)throw new Error(j.erro);return j};
+const pede=async c=>{const r=await fetch(URLT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:K,...c})});const j=await r.json().catch(()=>({}));if(!r.ok&&!j.erro)throw new Error('o servidor respondeu '+r.status);if(!r.ok)throw new Error(j.erro);if(j.app||typeof j.ok!=='boolean')throw new Error('o servidor ainda está sendo atualizado. Tente daqui a pouco.');return j};
 const acha=pk=>todosOrc().find(p=>String(p.pk)===pk)||((typeof BSRV!=='undefined'&&BSRV.r)||[]).find(p=>String(p.pk)===pk)||{pk};
 const quem=p=>p.nome||p.empresa||(/^manual/.test(String(p.cli))?'Orçamento avulso':(p.cli?tel(p.cli):''));
 const enviada=p=>!p._pend&&p.st!=='pend';

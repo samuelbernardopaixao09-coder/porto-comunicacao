@@ -1181,4 +1181,63 @@ const l2=window.login;window.login=function(){L=null;vistos=null;dono='';const d
 setInterval(()=>{if(!document.hidden)puxa()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxa()});puxa();
 })();
 </script>
+<style id="troca-prop">
+#tpD{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));max-height:92vh;color:#0f172a;background:#fff}#tpD::backdrop{background:rgba(8,20,40,.55)}
+#tpD form{padding:20px}#tpD h2{margin:0 0 4px;font-size:19px;color:#0f172a}#tpD p{margin:0 0 14px;font-size:14px;line-height:1.45;color:#47515f}
+#tpD label.c{display:block;margin:0 0 12px;font-size:13.5px;font-weight:700;color:#1f2a44}#tpD label.c input,#tpD label.c textarea{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:11px 12px;border:1.5px solid #c9d3e1;border-radius:10px;background:#fff;color:#0f172a;font:400 16px/1.35 inherit;font-family:inherit}
+#tpD label.c input.n{font-size:24px;font-weight:800;letter-spacing:.02em}
+#tpD .arq{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:0 0 14px;padding:16px;border:2px dashed #9fb2cc;border-radius:12px;background:#f6f8fc;cursor:pointer;font-size:14.5px;color:#1f2a44}#tpD .arq.sobre,#tpD .arq:focus-within{border-color:#0b4ea2;background:#eaf2fd}#tpD .arq.ok{border-style:solid;border-color:#2e9e5b;background:#eefaf2}#tpD .arq input{position:absolute;width:1px;height:1px;opacity:0}#tpD .arq b{display:block;overflow-wrap:anywhere}#tpD .arq small{color:#5b6475}
+#tpD .av{margin:0 0 14px;padding:11px 13px;border-radius:10px;background:#fdf3df;color:#6b3d00;font-size:14px;line-height:1.45}#tpD .av.er{background:#fde8e8;color:#8f1d1d}#tpD .av:empty{display:none}
+#tpD .bt{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}#tpD .bt .e{margin-right:auto}
+.tpT{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:99px;background:#e6eefb;color:#0b4ea2;font-size:12px;font-weight:700}
+</style>
+<script>
+/* Trocar o número da proposta e colocar um PDF pronto no lugar do PDF do sistema. Só Administrador e Comercial */
+(function(){
+const URLT=API.replace('/webhook/app-porto','/propostas');let TR={},dono='',lendo=false;
+const pode=()=>!!K&&(ADM()||U==='comercial');
+const pede=async c=>{const r=await fetch(URLT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:K,...c})});const j=await r.json().catch(()=>({}));if(!r.ok&&!j.erro)throw new Error('o servidor respondeu '+r.status);if(!r.ok)throw new Error(j.erro);return j};
+const acha=pk=>todosOrc().find(p=>String(p.pk)===pk)||((typeof BSRV!=='undefined'&&BSRV.r)||[]).find(p=>String(p.pk)===pk)||{pk};
+const quem=p=>p.nome||p.empresa||(/^manual/.test(String(p.cli))?'Orçamento avulso':(p.cli?tel(p.cli):''));
+const enviada=p=>!p._pend&&p.st!=='pend';
+const dlgT=()=>{let d=document.getElementById('tpD');if(!d){d=document.createElement('dialog');d.id='tpD';document.body.appendChild(d)}return d};
+async function lista(){if(!pode()||lendo)return;lendo=true;const k=K;try{const j=await pede({a:'lista'});if(k===K&&j.ok){TR=j.trocas||{};dono=k;enfeita()}}catch(e){console.warn('propostas',e.message);dono=k}finally{lendo=false}}
+const depois=async t=>{dlgT().close();toast(t);try{if(typeof BSRV!=='undefined')BSRV.q=null}catch(e){}await carregar();await lista();const b=document.getElementById('bq');if(b&&typeof bzSrv==='function')bzSrv()};
+/* põe os botões ao lado do PDF em Aprovar, Pedidos e Buscar orçamento */
+function enfeita(){const A=document.getElementById('app');if(!A||!pode())return;A.querySelectorAll('button[onclick^="pdf("]').forEach(b=>{const m=b.getAttribute('onclick').match(/^pdf\('(\d+)'\)/),a=b.parentNode;if(!m||!a)return;const pk=m[1];
+ if(!a.querySelector('[data-tpn]'))b.insertAdjacentHTML('afterend','<button type="button" class="btn mid" data-tpn="'+pk+'">🔢 Trocar número</button><button type="button" class="btn mid" data-tpp="'+pk+'">📎 Trocar PDF</button>');
+ const c=b.closest('.card'),h=c&&c.querySelector('h3'),t=c&&c.querySelector('.tpT');if(h&&TR[pk]&&!t)h.insertAdjacentHTML('afterend','<span class="tpT">📎 PDF próprio</span>');else if(t&&!TR[pk])t.remove()})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tpn],[data-tpp]');if(!b)return;if(b.dataset.tpn)numero(b.dataset.tpn);else trocaPdf(b.dataset.tpp)});
+
+function numero(pk){const p=acha(pk),d=dlgT();let conf={};
+ d.innerHTML='<form novalidate><h2>Trocar o número da proposta</h2><p>Nº '+esc(pk)+(quem(p)?' · '+esc(quem(p)):'')+(p.total?' · '+esc(p.total):'')+'</p><label class="c">Novo número<input class="n" name="n" inputmode="numeric" autocomplete="off" maxlength="6" required></label>'+(enviada(p)?'<div class="av">O cliente já recebeu esta proposta com o Nº '+esc(pk)+'. O sistema passa a usar o número novo, mas o PDF que está com ele não muda.</div>':'')+'<div class="av" data-e role="alert"></div><div class="bt"><button type="button" class="btn mid" data-x>Cancelar</button><button class="btn pri" data-ok>Trocar número</button></div></form>';
+ const f=d.querySelector('form'),av=d.querySelector('[data-e]'),ok=d.querySelector('[data-ok]'),i=f.n;d.querySelector('[data-x]').onclick=()=>d.close();
+ const limpa=()=>{conf={};av.textContent='';av.className='av';ok.textContent='Trocar número'};i.oninput=()=>{i.value=i.value.replace(/\D/g,'');limpa()};
+ f.onsubmit=async e=>{e.preventDefault();if(!i.value){i.focus();return}ok.disabled=true;try{const j=await pede({a:'numero',pk,novo:i.value,...conf});
+  if(j.ok){await depois('✅ A proposta '+pk+' agora é a Nº '+j.pk+(j.trocou?', e a '+j.pk+' virou a Nº '+pk:'')+(j.semPdf?'. Confira o PDF: o número escrito nele pode não ter mudado':''));return}
+  if(j.precisa==='trocar'){const o=j.outro;conf={trocar:true};av.className='av';av.textContent='O Nº '+o.pk+' já é da proposta de '+(o.nome||'outro cliente')+(o.total?' ('+o.total+')':'')+'. Se continuar, as duas trocam de número: esta vira a '+o.pk+' e a outra vira a '+pk+'.'+(o.enviada?' A outra já foi enviada ao cliente.':'');ok.textContent='Trocar as duas'}
+  else if(j.precisa==='salto'){conf={salto:true};av.className='av';av.textContent='O último número usado foi '+j.ultima+'. Se continuar, as próximas propostas vão seguir a partir de '+(Number(i.value)+1)+'.';ok.textContent='Usar mesmo assim'}
+  else{av.className='av er';av.textContent=j.erro||'Não deu certo.'}}catch(x){av.className='av er';av.textContent='Não deu certo: '+x.message}finally{ok.disabled=false}};
+ d.showModal();i.focus()}
+
+function trocaPdf(pk){const p=acha(pk),d=dlgT();let B64='',NOME='',vez=0;const tot=/\d/.test(p.total||'')?String(p.total).replace(/[^\d.,]/g,''):'';
+ d.innerHTML='<form novalidate><h2>Colocar outro PDF na proposta</h2><p>Nº '+esc(pk)+(quem(p)?' · '+esc(quem(p)):'')+'. O PDF que você escolher fica no lugar do atual. Nada é enviado ao cliente agora.</p><label class="arq"><input type="file" name="f" accept="application/pdf,.pdf"><span style="font-size:26px" aria-hidden="true">📄</span><span data-a><b>Escolher o PDF pronto</b><small>ou arraste o arquivo para cá</small></span></label><label class="c">Valor total<input name="t" inputmode="decimal" autocomplete="off" value="'+esc(tot)+'" placeholder="Ex.: 3.485,00"></label><label class="c">O que está sendo orçado<textarea name="d" rows="3" placeholder="Deixe em branco se for a mesma coisa"></textarea></label>'+(enviada(p)?'<div class="av">O cliente já recebeu o PDF antigo. Para ele ter o novo, você precisa mandar.</div>':'')+'<div class="av" data-e role="alert"></div><div class="bt">'+(TR[pk]?'<button type="button" class="btn mid e" data-o>↩ Voltar ao PDF original</button>':'')+'<button type="button" class="btn mid" data-x>Cancelar</button><button class="btn pri" data-ok disabled>Trocar PDF</button></div></form>';
+ const f=d.querySelector('form'),av=d.querySelector('[data-e]'),ok=d.querySelector('[data-ok]'),z=d.querySelector('.arq'),A=d.querySelector('[data-a]'),er=t=>{av.className='av er';av.textContent=t},mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+ const diz=(b,s)=>{A.innerHTML='<b>'+esc(b)+'</b><small>'+esc(s)+'</small>'};d.querySelector('[data-x]').onclick=()=>d.close();
+ const pega=async a=>{if(!a)return;const v=++vez;av.textContent='';B64='';ok.disabled=true;z.classList.remove('ok');if(!/\.pdf$/i.test(a.name)&&a.type!=='application/pdf'){diz('Escolher o PDF pronto','ou arraste o arquivo para cá');er('Esse arquivo não é um PDF. No Word ou no Excel, use Salvar como PDF.');return}if(a.size>60e6){er('O arquivo tem '+mb(a.size)+'. O máximo é 60 MB.');return}
+  try{let b=a;diz(a.name,'Lendo…');if(a.size>1950000)b=await window.pdfLeve(a,(n,t)=>{if(v===vez)diz(a.name,'Deixando mais leve: página '+n+' de '+t)});const r=await new Promise((s,n)=>{const l=new FileReader();l.onload=()=>s(l.result);l.onerror=()=>n(new Error('não consegui ler o arquivo'));l.readAsDataURL(b)});if(v!==vez)return;B64=String(r).split(',')[1]||'';NOME=a.name;diz(a.name,b===a?'Pronto para trocar':'Pronto para trocar (ficou com '+mb(b.size)+')');z.classList.add('ok');ok.disabled=false}catch(x){if(v===vez){diz('Escolher o PDF pronto','ou arraste o arquivo para cá');er('Não consegui usar esse PDF: '+x.message)}}};
+ f.f.onchange=()=>pega(f.f.files[0]);z.ondragover=e=>{e.preventDefault();z.classList.add('sobre')};z.ondragleave=()=>z.classList.remove('sobre');z.ondrop=e=>{e.preventDefault();e.stopPropagation();z.classList.remove('sobre');pega(e.dataTransfer.files[0])};
+ const vai=async(b,c,t)=>{b.disabled=true;av.textContent='';try{const j=await pede({pk,...c});if(!j.ok)throw new Error(j.erro);await depois(t)}catch(x){er(x.message)}finally{b.disabled=false}};
+ f.onsubmit=e=>{e.preventDefault();if(B64)vai(ok,{a:'pdf',pdf:B64,arquivo:NOME,total:f.t.value.trim(),desc:f.d.value.trim()},'✅ PDF da proposta '+pk+' trocado. Confira em Ver PDF')};
+ const o=d.querySelector('[data-o]');if(o)o.onclick=()=>vai(o,{a:'original'},'↩ A proposta '+pk+' voltou ao PDF original');
+ d.showModal()}
+
+/* editar ou alterar com IA refaz o PDF do sistema por cima do PDF próprio: avisa antes */
+for(const n of ['editar','alterar','alterarIA']){const g=window[n];if(typeof g==='function')window[n]=function(pk){if(!window.__tpOk&&TR[String(pk)]&&!confirm('Esta proposta está com um PDF seu. Se você salvar uma alteração aqui, o sistema faz um PDF novo no lugar dele. Continuar?'))return;window.__tpOk=true;try{return g.apply(this,arguments)}finally{window.__tpOk=false}}}
+const r1=window.render;window.render=function(){const x=r1.apply(this,arguments);try{enfeita();if(pode()&&dono!==K)lista()}catch(e){}return x};
+new MutationObserver(()=>{try{enfeita()}catch(e){}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+const l2=window.login;window.login=function(){TR={};dono='';const d=document.getElementById('tpD');if(d&&d.open)d.close();return l2.apply(this,arguments)};
+enfeita();lista();
+})();
+</script>
 </body></html>
